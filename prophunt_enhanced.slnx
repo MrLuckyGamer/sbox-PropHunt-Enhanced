@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Project Path="Code/prophunt_enhanced.csproj" />
+  <Folder Name="/Tools/">
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/addons/tools/Code/Base Editor Library.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/ActionGraph/Code/actiongraph.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/AnimGraph/Code/animgraph.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/AnimGraph/UnitTests/animgraph.unittest.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/Hammer/Code/hammer.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/MovieMaker/Code/moviemaker.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/MovieMaker/UnitTests/moviemaker.unittest.csproj" />
+    <Project Path="E:/SteamLibrary/steamapps/common/sbox/editor/ShaderGraph/Code/shadergraph.csproj" />
+  </Folder>
+</Solution>

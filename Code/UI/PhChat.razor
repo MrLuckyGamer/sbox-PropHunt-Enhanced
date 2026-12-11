@@ -1,0 +1,162 @@
+@namespace PropHunt.UI
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+@implements IChatEvent
+
+<root>
+    <div class="chat @(IsOpen ? "open" : "")">
+        <div class="log">
+            @foreach ( var line in Entries )
+            {
+                if ( !IsOpen && line.Age > FadeTime ) continue;
+
+                var fade = IsOpen ? 1f : Math.Clamp( (FadeTime - line.Age) / 1f, 0f, 1f );
+                <div class="line @(line.System ? "system" : "") @(line.IsTeam ? "team-line" : "")" style="opacity: @(fade.ToString( "0.00", System.Globalization.CultureInfo.InvariantCulture ))">
+                    @if ( line.IsTeam )
+                    {
+                        <label class="channel @line.Team.CssClass()">@TeamLabel( line.Team )</label>
+                    }
+                    @if ( !string.IsNullOrEmpty( line.Name ) )
+                    {
+                        <label class="name @line.Team.CssClass()">@line.Name:</label>
+                    }
+                    <label class="text">@line.Text</label>
+                </div>
+            }
+        </div>
+
+        @if ( IsOpen )
+        {
+            <div class="input-row">
+                <div class="mode @(TeamMode ? "team" : "global") @MyTeamCss()" onclick="@(() => ToggleMode())">
+                    <label class="mode-label">@(TeamMode ? TeamLabel( MyTeam() ) : "GLOBAL")</label>
+                </div>
+                <TextEntry @ref="InputBox" class="entry" MaxLength="@(Sandbox.Platform.Chat.MaxMessageLength)" Placeholder="@(TeamMode ? "Message your team..." : "Message everyone...")" onsubmit="@(() => Submit())" />
+            </div>
+            <label class="hint">Click @(TeamMode ? "TEAM" : "GLOBAL") to switch · Enter to send · Esc to close</label>
+        }
+    </div>
+</root>
+
+@code
+{
+    public sealed record ChatLine( string Name, string Text, Team Team, bool IsTeam, bool System, RealTimeSince Age );
+
+    const float FadeTime = 12f;
+    const int MaxLines = 60;
+
+    static readonly List<ChatLine> Entries = new();
+
+    /// <summary>The chat box is open and typing</summary>
+    public static bool IsOpen { get; private set; }
+
+    /// <summary>Send to your team instead of everyone</summary>
+    public static bool TeamMode { get; set; }
+
+    TextEntry InputBox;
+    bool _wantsFocus;
+    RealTimeSince _sinceClosed = 10;
+
+    static string TeamLabel( Team team ) => team switch
+    {
+        Team.Hunters => "HUNTERS",
+        Team.Props => "PROPS",
+        _ => "SPECTATORS",
+    };
+
+    static Team MyTeam() => PhPlayer.Local is { } me && me.IsValid() ? me.Team : Team.Spectator;
+
+    static string MyTeamCss() => MyTeam().CssClass();
+
+    static void Add( ChatLine line )
+    {
+        Entries.Add( line );
+        while ( Entries.Count > MaxLines ) Entries.RemoveAt( 0 );
+    }
+
+    /// <summary>A team message from the host (PropHuntGame.TeamChatRpc).</summary>
+    public static void AddTeamMessage( string name, string text, Team team ) =>
+        Add( new ChatLine( name, text, team, true, false, 0 ) );
+
+    /// <summary>Everything that goes through s&box's chat: players' global messages and system text</summary>
+    void IChatEvent.OnChatMessage( ChatMessageEvent e )
+    {
+        if ( e.Suppress || string.IsNullOrWhiteSpace( e.Message ) ) return;
+
+        if ( e.Sender is null )
+        {
+            var text = e.Message.StartsWith( "[PH: Enhanced] " ) ? e.Message["[PH: Enhanced] ".Length..] : e.Message;
+            Add( new ChatLine( null, text, Team.None, false, true, 0 ) );
+            return;
+        }
+
+        if ( PropHuntGame.IsTeamChatText( e.Message ) ) return;
+
+        var sender = PhPlayer.All.FirstOrDefault( x => x.Connection == e.Sender );
+        Add( new ChatLine( e.Sender.DisplayName, e.Message, sender.IsValid() ? sender.Team : Team.Spectator, false, false, 0 ) );
+    }
+
+    void ToggleMode()
+    {
+        TeamMode = !TeamMode;
+        _wantsFocus = true;
+    }
+
+    void Submit()
+    {
+        var text = InputBox?.Text?.Trim();
+        if ( InputBox is not null ) InputBox.Text = "";
+
+        if ( !string.IsNullOrWhiteSpace( text ) )
+            Sandbox.Platform.Chat.Say( TeamMode ? $"/t {text}" : text );
+
+        Close();
+    }
+
+    void Open()
+    {
+        IsOpen = true;
+        _wantsFocus = true;
+    }
+
+    void Close()
+    {
+        IsOpen = false;
+        _wantsFocus = false;
+        _sinceClosed = 0;
+        InputBox?.Blur();
+    }
+
+    protected override void OnUpdate()
+    {
+        if ( !IsOpen )
+        {
+            var otherMenu = TauntMenu.IsOpen || AdminMenu.IsOpen || PhTabMenu.IsInteractive;
+            // The Enter that sent a message mustn't reopen the box straight away
+            if ( !otherMenu && _sinceClosed > 0.25f && Input.Pressed( "Chat" ) )
+                Open();
+        }
+        else if ( Input.EscapePressed )
+        {
+            Input.EscapePressed = false;
+            Close();
+        }
+
+        // Focus lands a frame or two after the box appears
+        if ( IsOpen && _wantsFocus && InputBox is not null )
+        {
+            InputBox.Focus();
+            if ( InputBox.HasFocus ) _wantsFocus = false;
+        }
+
+        SetClass( "open", IsOpen );
+    }
+
+    protected override int BuildHash()
+    {
+        var visible = IsOpen ? Entries.Count : Entries.Count( x => x.Age <= FadeTime );
+        var fading = !IsOpen && Entries.Any( x => x.Age > FadeTime - 1f && x.Age <= FadeTime );
+        return HashCode.Combine( IsOpen, TeamMode, Entries.Count, visible, MyTeam(), fading ? (int)(RealTime.Now * 10) : 0 );
+    }
+}

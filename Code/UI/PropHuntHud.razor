@@ -1,0 +1,443 @@
+@namespace PropHunt.UI
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+
+<root>
+    @{
+        var game = PropHuntGame.Current;
+        var me = PhPlayer.Local;
+        var alive = me.IsValid() && me.IsAlive && me.Team.IsPlaying();
+    }
+
+    @if ( me.IsValid() && me.IsBlind )
+    {
+        <div class="blind">
+            <label class="title">YOU ARE BLINDED</label>
+            <label class="count">@PhUi.Seconds( game?.TimeLeft ?? 0 )</label>
+            <label class="sub">The props are hiding. You'll be released when the timer runs out.</label>
+        </div>
+    }
+
+    @if ( game.IsValid() )
+    {
+        var huntersAlive = PhPlayer.All.Count( x => x.Team == Team.Hunters && x.IsAlive );
+        var huntersTotal = PhPlayer.All.Count( x => x.Team == Team.Hunters );
+        var propsAlive = PhPlayer.All.Count( x => x.Team == Team.Props && x.IsAlive );
+        var propsTotal = PhPlayer.All.Count( x => x.Team == Team.Props );
+        var urgent = game.State == RoundState.Seeking && game.TimeLeft <= 30;
+
+        <div class="round">
+            <div class="team-box hunters">
+                <label class="team-name">HUNTERS</label>
+                <div class="team-line">
+                    <label class="team-score">@game.HunterScore</label>
+                    @if ( game.InRound )
+                    {
+                        <label class="team-alive">@huntersAlive/@huntersTotal alive</label>
+                    }
+                </div>
+            </div>
+
+            <div class="center @(urgent ? "urgent" : "") @($"state-{game.State.ToString().ToLowerInvariant()}")">
+                <label class="state">@StateText( game )</label>
+                @if ( game.State != RoundState.Waiting )
+                {
+                    <label class="timer">@PhUi.Clock( game.TimeLeft )</label>
+                    <label class="roundnum">ROUND @game.RoundNumber / @game.RoundLimit</label>
+                }
+            </div>
+
+            <div class="team-box props">
+                <label class="team-name">PROPS</label>
+                <div class="team-line">
+                    <label class="team-score">@game.PropScore</label>
+                    @if ( game.InRound )
+                    {
+                        <label class="team-alive">@propsAlive/@propsTotal alive</label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if ( game.State == RoundState.Waiting )
+        {
+            var need = PhConfig.WaitForPlayers ? Math.Max( 1, PhConfig.MinPlayersPerTeam ) : 0;
+            <div class="waiting">
+                <label class="title">Waiting for players</label>
+                @if ( need > 0 )
+                {
+                    <div class="need">
+                        <label class="hunters">Hunters @huntersTotal/@need</label>
+                        <label class="dot">·</label>
+                        <label class="props">Props @propsTotal/@need</label>
+                    </div>
+                }
+                <label class="sub">Hold Tab and right-click to pick a team</label>
+            </div>
+        }
+
+        @if ( !string.IsNullOrEmpty( game.Banner ) && game.State is RoundState.PostRound or RoundState.GameOver )
+        {
+            <div class="banner @game.BannerTeam.CssClass()">
+                <label class="big">@game.Banner</label>
+                @if ( game.State == RoundState.PostRound )
+                {
+                    <label class="small">Next round in @PhUi.Seconds( game.TimeLeft )</label>
+                }
+            </div>
+        }
+    }
+
+    @if ( alive && !me.IsBlind && _splashTime < SplashDuration && game.IsValid() && game.InRound )
+    {
+        var fade = Math.Clamp( (SplashDuration - _splashTime) / 0.6f, 0f, 1f );
+        <div class="splash @me.Team.CssClass()" style="opacity: @(fade.ToString( "0.00", System.Globalization.CultureInfo.InvariantCulture ))">
+            <label class="you">YOU ARE A</label>
+            <label class="role">@(me.Team == Team.Hunters ? "HUNTER" : "PROP")</label>
+            <label class="goal">@(me.Team == Team.Hunters ? "Find and kill the props. Shooting the wrong thing hurts you." : "Click a prop to become it and hide before the hunters are released.")</label>
+        </div>
+    }
+
+    <div class="killfeed">
+        @foreach ( var e in KillFeed.Entries )
+        {
+            <div class="kf-row">
+                @if ( !string.IsNullOrEmpty( e.Killer ) )
+                {
+                    <label class="kf-name @e.KillerTeam.CssClass()">@e.Killer</label>
+                    <label class="kf-weapon">@e.Weapon</label>
+                }
+                else
+                {
+                    <label class="kf-weapon">@(string.IsNullOrEmpty( e.Weapon ) ? "died" : e.Weapon)</label>
+                }
+                <label class="kf-name @e.VictimTeam.CssClass()">@e.Victim</label>
+            </div>
+        }
+    </div>
+
+    @{
+        var talking = Talking();
+    }
+    @if ( talking.Count > 0 )
+    {
+        <div class="voices">
+            @foreach ( var p in talking )
+            {
+                var dead = !p.IsAlive || !p.Team.IsPlaying();
+                <div class="voice @p.Team.CssClass() @(dead ? "dead" : "")">
+                    <div class="mic"></div>
+                    <label class="voice-name">@p.DisplayName</label>
+                    @if ( dead )
+                    {
+                        <label class="voice-tag">DEAD</label>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    <div class="toasts">
+        @foreach ( var t in PhUi.Toasts )
+        {
+            var opacity = Math.Clamp( (PhUi.ToastLifetime - t.Age) / 0.5f, 0f, 1f );
+            <div class="toast" style="opacity: @(opacity.ToString( "0.00", System.Globalization.CultureInfo.InvariantCulture ))">
+                <label>@t.Text</label>
+            </div>
+        }
+    </div>
+
+    @if ( alive )
+    {
+        @if ( me.IsBlind )
+        {
+        }
+        else if ( me.Team == Team.Hunters && HunterWeapons.LocalScoped )
+        {
+            <div class="scope">
+                <div class="scope-side"></div>
+                <div class="scope-lens">
+                    <div class="scope-line h"></div>
+                    <div class="scope-line v"></div>
+                    <div class="scope-dot"></div>
+                </div>
+                <div class="scope-side"></div>
+            </div>
+        }
+        else if ( me.Team == Team.Hunters && me.Weapons.IsValid() && me.Weapons.IsAiming )
+        {
+        }
+        else if ( me.Team == Team.Hunters )
+        {
+            <div class="crosshair hunters">
+                <div class="line top"></div>
+                <div class="line bottom"></div>
+                <div class="line left"></div>
+                <div class="line right"></div>
+                <div class="dot"></div>
+            </div>
+        }
+        else
+        {
+            <div class="crosshair props @(_lookName != null ? "target" : "")"><div class="dot"></div></div>
+
+            @if ( _lookName != null && !PhUi.BlocksGameplay )
+            {
+                <div class="look-hint">
+                    <label class="key">LMB</label>
+                    <label>@(_lookBanned ? $"{_lookName} is banned" : $"Become {_lookName}")</label>
+                </div>
+            }
+        }
+
+        <div class="vitals @me.Team.CssClass()">
+            <div class="row">
+                <div class="stat">
+                    <label class="label">HEALTH</label>
+                    <label class="value @(HealthLow( me ) ? "low" : "")">@MathF.Ceiling( MathF.Max( 0, me.Health ) )</label>
+                </div>
+                @if ( me.Armour > 0 )
+                {
+                    <div class="stat armour">
+                        <label class="label">ARMOUR</label>
+                        <label class="value">@MathF.Ceiling( me.Armour )</label>
+                    </div>
+                }
+                <div class="spacer"></div>
+                <label class="team-tag">@(me.Team == Team.Hunters ? "HUNTER" : "PROP")</label>
+            </div>
+            <div class="bar"><div class="fill" style="width: @(Pct( me.Health, me.MaxHealth ))%"></div></div>
+            @if ( me.Armour > 0 )
+            {
+                <div class="bar armour"><div class="fill" style="width: @(Pct( me.Armour, me.MaxArmour ))%"></div></div>
+            }
+            @if ( me.Team == Team.Props && me.IsDisguised )
+            {
+                <label class="disguise">Disguised as @PhUi.PropName( me.DisguiseModel )</label>
+            }
+        </div>
+
+        @if ( me.Team == Team.Hunters && me.Weapons.IsValid() )
+        {
+            var w = me.Weapons;
+            var def = w.Active;
+            <div class="weapon-panel">
+                <div class="slots">
+                    @for ( var i = 0; i < w.SlotCount; i++ )
+                    {
+                        var slot = w.Get( i );
+                        <div class="slot @(i == w.ActiveSlot ? "active" : "")">
+                            <label class="num">@(i + 1)</label>
+                            <label class="slot-name">@slot.Name</label>
+                        </div>
+                    }
+                </div>
+                <div class="main">
+                    <label class="name">@def.Name</label>
+                    @if ( !def.Melee && w.ActiveSlot < w.Clip.Count )
+                    {
+                        var clip = w.Clip[w.ActiveSlot];
+                        <div class="ammo">
+                            <label class="clip @(clip == 0 ? "empty" : "")">@clip</label>
+                            <label class="reserve">/ @w.Reserve[w.ActiveSlot]</label>
+                        </div>
+                    }
+                    @if ( w.IsReloading )
+                    {
+                        <label class="status">RELOADING</label>
+                    }
+                    else if ( !def.Melee && w.ActiveSlot < w.Clip.Count && w.Clip[w.ActiveSlot] == 0 )
+                    {
+                        <label class="status warn">PRESS R TO RELOAD</label>
+                    }
+                </div>
+            </div>
+        }
+        else if ( me.Team == Team.Props )
+        {
+            <div class="prop-panel">
+                <div class="rotlock @(me.RotationLocked ? "on" : "off")">
+                    <label class="rl-label">Rotation lock</label>
+                    <label class="rl-state">@(me.RotationLocked ? "ENABLED" : "DISABLED")</label>
+                </div>
+
+                <div class="info">
+                    <div class="info-row">
+                        <label class="info-label">Taunt</label>
+                        @if ( me.LocalRandomTauntReady )
+                        {
+                            <label class="info-value ready">READY</label>
+                        }
+                        else
+                        {
+                            <label class="info-value">@PhUi.Seconds( (float)me.LocalRandomTauntReady.Relative )</label>
+                        }
+                    </div>
+
+                    @if ( me.AutoTauntIn >= 0 && PhConfig.AutoTauntEnabled )
+                    {
+                        <div class="info-row">
+                            <label class="info-label">Auto taunt in</label>
+                            <label class="info-value @(me.AutoTauntIn <= 10 ? "warn" : "")">@PhUi.Seconds( me.AutoTauntIn )</label>
+                        </div>
+                        <div class="bar"><div class="fill" style="width: @(Pct( me.AutoTauntIn, PhConfig.AutoTauntDelay ))%"></div></div>
+                    }
+                </div>
+            </div>
+
+            @if ( game.IsValid() && game.State is RoundState.Waiting or RoundState.Hiding )
+            {
+                <div class="prop-keys">
+                    <div class="k"><div class="key-cell"><label class="key">LMB</label></div><label>Disguise</label></div>
+                    <div class="k"><div class="key-cell"><label class="key">RMB</label></div><label>Taunt</label></div>
+                    <div class="k"><div class="key-cell"><label class="key">C</label></div><label>Taunt menu</label></div>
+                    <div class="k"><div class="key-cell"><label class="key">R</label></div><label>Lock rotation</label></div>
+                </div>
+            }
+        }
+    }
+    else
+    {
+        <div class="spectate">
+            @if ( SpectatorCamera.InFreezeCam && me.IsValid() && me.Killer.IsValid() )
+            {
+                <label class="pre">KILLED BY</label>
+                <label class="title @me.Killer.Team.CssClass()">@me.Killer.DisplayName</label>
+            }
+            else if ( me.IsValid() && me.Team == Team.Spectator )
+            {
+                <label class="title">Spectating</label>
+                <label class="sub">Hold Tab and right-click to join a team</label>
+            }
+            else if ( SpectatorCamera.Target.IsValid() && !SpectatorCamera.FreeRoam )
+            {
+                <label class="pre">SPECTATING</label>
+                <label class="title @SpectatorCamera.Target.Team.CssClass()">@SpectatorCamera.Target.DisplayName</label>
+                <label class="sub">LMB / RMB to switch player · Jump for free roam</label>
+            }
+            else
+            {
+                <label class="title">Free roam</label>
+                <label class="sub">Jump to spectate players · Shift to move faster</label>
+            }
+
+            @if ( game.IsValid() && game.InRound && me.IsValid() && me.Team.IsPlaying() )
+            {
+                <label class="sub">You will respawn next round</label>
+            }
+        </div>
+    }
+</root>
+
+@code
+{
+    const float SplashDuration = 4.5f;
+
+    RealTimeSince _splashTime = 100;
+    int _lastLifeId = -1;
+
+    string _lookName;
+    bool _lookBanned;
+
+    /// <summary>Players currently talking: others from the voice system, yourself while your mic is sending</summary>
+    static List<PhPlayer> Talking() => PhPlayer.All
+        .Where( x => x.Connection is not null )
+        .Where( x => x.IsProxy
+            ? Sandbox.Platform.VoiceChat.IsTalking( x.Connection )
+            : x.GetComponent<PhVoice>() is { IsRecording: true } )
+        .ToList();
+
+    static float Pct( float value, float max ) => max <= 0 ? 0 : Math.Clamp( value / max * 100f, 0f, 100f );
+
+    static bool HealthLow( PhPlayer me ) => me.MaxHealth > 0 && me.Health / me.MaxHealth <= 0.25f;
+
+    static string StateText( PropHuntGame game ) => game.State switch
+    {
+        RoundState.Waiting => "WAITING FOR PLAYERS",
+        RoundState.Hiding => "PROPS ARE HIDING",
+        RoundState.Seeking => "HUNTERS ARE SEEKING",
+        RoundState.PostRound => "ROUND OVER",
+        RoundState.GameOver => "GAME OVER",
+        _ => "",
+    };
+
+    protected override void OnUpdate()
+    {
+        KillFeed.Prune();
+        PhUi.PruneToasts();
+
+        var me = PhPlayer.Local;
+
+        // Show the role splash whenever we get a new life during a round
+        if ( me.IsValid() && me.LifeId != _lastLifeId )
+        {
+            if ( _lastLifeId != -1 && me.IsAlive ) _splashTime = 0;
+            _lastLifeId = me.LifeId;
+        }
+
+        // What prop are we looking at?
+        _lookName = null;
+        _lookBanned = false;
+        if ( me.IsValid() && me.IsAlive && me.Team == Team.Props && !me.IsBlind )
+        {
+            var target = me.FindLookTarget( out _ );
+            if ( target is not null )
+            {
+                _lookName = PhUi.PropName( target.Value.ModelPath );
+                _lookBanned = PhConfig.BannedPropModels.Contains( target.Value.ModelPath );
+            }
+        }
+    }
+
+    protected override int BuildHash()
+    {
+        var game = PropHuntGame.Current;
+        var me = PhPlayer.Local;
+        var w = me?.Weapons;
+
+        var h = new HashCode();
+        h.Add( game?.State );
+        h.Add( (int)MathF.Ceiling( game?.TimeLeft ?? 0 ) );
+        h.Add( game?.HunterScore );
+        h.Add( game?.PropScore );
+        h.Add( game?.Banner );
+        h.Add( game?.RoundNumber );
+        h.Add( me?.Health );
+        h.Add( me?.MaxHealth );
+        h.Add( me?.Armour );
+        h.Add( me?.IsAlive );
+        h.Add( me?.Team );
+        h.Add( me?.IsBlind );
+        h.Add( me?.RotationLocked );
+        h.Add( me?.DisguiseModel );
+        h.Add( (int)MathF.Ceiling( me?.AutoTauntIn ?? 0 ) );
+        h.Add( me is not null ? (int)MathF.Ceiling( (float)me.LocalRandomTauntReady.Relative ) : 0 );
+        h.Add( w?.ActiveSlot );
+        h.Add( w?.IsReloading );
+        h.Add( w is not null && w.ActiveSlot < w.Clip.Count ? w.Clip[w.ActiveSlot] : -1 );
+        h.Add( w is not null && w.ActiveSlot < w.Reserve.Count ? w.Reserve[w.ActiveSlot] : -1 );
+        h.Add( KillFeed.Entries.Count );
+        h.Add( KillFeed.Entries.LastOrDefault()?.Victim );
+        h.Add( SpectatorCamera.Target );
+        h.Add( SpectatorCamera.FreeRoam );
+        h.Add( SpectatorCamera.InFreezeCam );
+        h.Add( _lookName );
+        h.Add( HunterWeapons.LocalScoped );
+        h.Add( w?.IsAiming );
+        h.Add( PhUi.BlocksGameplay );
+        foreach ( var p in Talking() ) h.Add( p.DisplayName );
+
+        foreach ( var p in PhPlayer.All )
+        {
+            h.Add( p.Team );
+            h.Add( p.IsAlive );
+        }
+
+        // Fades (splash, toasts) need frequent rebuilds while they're on screen
+        if ( _splashTime < SplashDuration || PhUi.Toasts.Count > 0 )
+            h.Add( (int)(RealTime.Now * 20) );
+
+        return h.ToHashCode();
+    }
+}

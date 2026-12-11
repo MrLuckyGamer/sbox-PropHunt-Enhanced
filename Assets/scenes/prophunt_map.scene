@@ -1,0 +1,84 @@
+{
+  "__guid": "abbc099c-ab2f-4d92-8c0f-caaef31441fd",
+  "SceneProperties": {
+    "FixedUpdateFrequency": 50,
+    "MaxFixedUpdates": 5,
+    "NetworkFrequency": 60,
+    "NetworkInterpolation": true,
+    "PhysicsSubSteps": 1,
+    "ThreadedAnimation": true,
+    "TimeScale": 1,
+    "UseFixedUpdate": true,
+    "Metadata": {},
+    "NavMesh": {
+      "Enabled": false,
+      "IncludeStaticBodies": true,
+      "IncludeKeyframedBodies": true,
+      "EditorAutoUpdate": true,
+      "AgentHeight": 64,
+      "AgentRadius": 16,
+      "AgentStepSize": 18,
+      "AgentMaxSlope": 40,
+      "ExcludedBodies": "",
+      "IncludedBodies": ""
+    }
+  },
+  "ResourceVersion": 2,
+  "Title": "Prop Hunt - Map",
+  "Description": null,
+  "__references": [],
+  "__version": 2,
+  "GameObjects": [
+    {
+      "__guid": "20208fad-bcc0-48fb-a468-910bda7e8af6",
+      "Flags": 0,
+      "Name": "Camera",
+      "Position": "-600,0,300",
+      "Enabled": true,
+      "Rotation": "0,0.2588,0,0.9659",
+      "Components": [
+        {
+          "__type": "Sandbox.CameraComponent",
+          "__guid": "b28b3d21-55af-412a-9925-88c67cbb0f03",
+          "BackgroundColor": "0.33333,0.46275,0.52157,1",
+          "ClearFlags": "All",
+          "FieldOfView": 90,
+          "FovAxis": "Horizontal",
+          "IsMainCamera": true,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Orthographic": false,
+          "OrthographicHeight": 1204,
+          "Priority": 1,
+          "RenderExcludeTags": "",
+          "RenderTags": "",
+          "TargetEye": "None",
+          "Viewport": "0,0,1,1",
+          "ZFar": 20000,
+          "ZNear": 10
+        }
+      ]
+    },
+    {
+      "__guid": "cfd10086-3af4-4930-8986-1cd0e9cb0a4f",
+      "Flags": 0,
+      "Name": "Map",
+      "Position": "0,0,0",
+      "Enabled": true,
+      "Components": [
+        {
+          "__type": "Sandbox.MapInstance",
+          "__guid": "865bd143-791b-4d58-aba0-9f0fcadcb556",
+          "MapName": "",
+          "UseMapFromLaunch": true,
+          "EnableCollision": true,
+          "NoOrigin": false
+        }
+      ]
+    }
+  ]
+}

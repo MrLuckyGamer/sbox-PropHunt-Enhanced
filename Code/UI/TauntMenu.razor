@@ -1,0 +1,140 @@
+@namespace PropHunt.UI
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+
+<root>
+    @if ( IsOpen )
+    {
+        var me = PhPlayer.Local;
+        var team = me.IsValid() ? me.Team : Team.Props;
+        var all = Taunts.For( team );
+        var shown = all.Where( x => string.IsNullOrEmpty( Filter ) || x.Name.Contains( Filter, StringComparison.OrdinalIgnoreCase ) ).ToList();
+        var cooling = me.IsValid() && !me.LocalMenuTauntReady;
+        var remaining = cooling ? (float)me.LocalMenuTauntReady.Relative : 0f;
+
+        <div class="window @team.CssClass()">
+            <div class="header">
+                <div class="brand">
+                    <label class="title">TAUNTS</label>
+                    <label class="subtitle">@(team == Team.Hunters ? "HUNTER" : "PROP") · @all.Count SOUNDS</label>
+                </div>
+
+                <TextEntry class="search" Value:bind="@Filter" Placeholder="Search taunts..." />
+
+                <div class="close" onclick="@(() => IsOpen = false)">✕</div>
+            </div>
+
+            <div class="toolbar">
+                <div class="random @(cooling ? "disabled" : "")" onclick="@(() => PlayRandom())">Random taunt</div>
+                <div class="spacer"></div>
+                <label class="count">@(string.IsNullOrEmpty( Filter ) ? $"{all.Count} taunts" : $"{shown.Count} of {all.Count}")</label>
+            </div>
+
+            <div class="list">
+                @if ( shown.Count == 0 )
+                {
+                    <label class="empty">No taunts match "@Filter"</label>
+                }
+                else
+                {
+                    <div class="grid">
+                        @foreach ( var t in shown )
+                        {
+                            <div class="taunt @(t.Path == LastPlayed ? "last" : "") @(cooling ? "cooling" : "")" onclick="@(() => Play( t ))" ondoubleclick="@(() => IsOpen = false)">
+                                <div class="play"></div>
+                                <label class="name">@t.Name</label>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="footer">
+                @if ( cooling )
+                {
+                    <div class="cooldown">
+                        <label class="cd-text">Next taunt in @PhUi.Seconds( remaining )</label>
+                        <div class="cd-bar"><div class="cd-fill" style="width: @(CooldownPct( remaining ))%"></div></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="ready">
+                        <label class="ready-text">READY</label>
+                        <label class="hint">Click a taunt to play it · @PhConfig.CustomTauntDelay s between taunts</label>
+                    </div>
+                }
+                <div class="keys">
+                    <label class="key">C</label><label class="hint">or</label><label class="key">Esc</label><label class="hint">to close</label>
+                </div>
+            </div>
+        </div>
+    }
+</root>
+
+@code
+{
+    /// <summary>The C menu (cl_tauntwindow.lua).</summary>
+    public static bool IsOpen { get; set; }
+
+    public string Filter { get; set; } = "";
+
+    /// <summary>The last taunt this player picked, highlighted in the list</summary>
+    static string LastPlayed { get; set; }
+
+    static float CooldownPct( float remaining )
+    {
+        var total = PhConfig.CustomTauntDelay;
+        return total <= 0 ? 0 : Math.Clamp( remaining / total * 100f, 0f, 100f );
+    }
+
+    protected override void OnUpdate()
+    {
+        var me = PhPlayer.Local;
+        var canUse = me.IsValid() && me.IsAlive && me.Team.IsPlaying();
+
+        if ( !canUse )
+        {
+            IsOpen = false;
+            SetClass( "open", false );
+            return;
+        }
+
+        if ( Input.Pressed( "TauntMenu" ) && !AdminMenu.IsOpen && !PhTabMenu.IsInteractive && !PhChat.IsOpen )
+            IsOpen = !IsOpen;
+
+        if ( IsOpen && Input.EscapePressed )
+        {
+            Input.EscapePressed = false;
+            IsOpen = false;
+        }
+
+        SetClass( "open", IsOpen );
+    }
+
+    void Play( Taunt taunt )
+    {
+        var me = PhPlayer.Local;
+        if ( !me.IsValid() ) return;
+
+        if ( me.LocalMenuTauntReady ) LastPlayed = taunt.Path;
+        me.RequestTaunt( taunt.Path );
+    }
+
+    void PlayRandom()
+    {
+        var me = PhPlayer.Local;
+        if ( !me.IsValid() || !me.LocalRandomTauntReady ) return;
+        me.RequestRandomTaunt( Input.Down( "Run" ) );
+    }
+
+    protected override int BuildHash()
+    {
+        if ( !IsOpen ) return 0;
+
+        var me = PhPlayer.Local;
+        var cooldown = me.IsValid() && !me.LocalMenuTauntReady ? (int)((float)me.LocalMenuTauntReady.Relative * 10) : 0;
+        return HashCode.Combine( IsOpen, Filter, me?.Team, cooldown, LastPlayed );
+    }
+}

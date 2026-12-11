@@ -1,0 +1,115 @@
+$hunters: #96cdff;
+$props: #ff5a5a;
+$accent: #ffcf4a;
+$panel: rgba( 10, 12, 16, 0.78 );
+
+PhChat {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-family: Poppins;
+    color: white;
+
+    &.open { pointer-events: all; }
+}
+
+.hunters { color: $hunters; }
+.props { color: $props; }
+
+.chat {
+    position: absolute;
+    left: 24px;
+    bottom: 290px;
+    width: 480px;
+    flex-direction: column;
+
+    .log {
+        flex-direction: column;
+        justify-content: flex-end;
+        max-height: 300px;
+        overflow: hidden;
+    }
+
+    &.open .log {
+        background-color: $panel;
+        border-radius: 10px 10px 0 0;
+        padding: 8px 10px 4px 10px;
+        overflow-y: scroll;
+    }
+}
+
+.line {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    margin-bottom: 2px;
+    font-size: 14px;
+    text-shadow: 0px 1px 3px rgba( 0, 0, 0, 0.9 );
+
+    .channel {
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        padding: 1px 5px;
+        margin: 2px 6px 0 0;
+        border-radius: 4px;
+        background-color: rgba( 255, 255, 255, 0.15 );
+        text-shadow: none;
+    }
+
+    .name { font-weight: 800; margin-right: 5px; }
+    .text { color: white; }
+
+    &.system .text { color: $accent; font-size: 13px; }
+}
+
+.chat:not(.open) .line {
+    background-color: rgba( 10, 12, 16, 0.55 );
+    border-radius: 6px;
+}
+
+.input-row {
+    align-items: center;
+    background-color: $panel;
+    padding: 6px;
+    border-radius: 0 0 10px 10px;
+    border-top: 1px solid rgba( 255, 255, 255, 0.08 );
+
+    .mode {
+        flex-shrink: 0;
+        justify-content: center;
+        align-items: center;
+        padding: 7px 10px 5px 10px;
+        margin-right: 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: rgba( 255, 255, 255, 0.12 );
+
+        .mode-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: white; }
+
+        &:hover { background-color: rgba( 255, 255, 255, 0.22 ); }
+
+        &.team { background-color: rgba( 255, 255, 255, 0.2 ); }
+        &.team.hunters .mode-label { color: $hunters; }
+        &.team.props .mode-label { color: $props; }
+    }
+
+    .entry {
+        flex-grow: 1;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 6px;
+        background-color: rgba( 255, 255, 255, 0.06 );
+        font-size: 14px;
+        color: white;
+    }
+}
+
+.hint {
+    margin-top: 4px;
+    font-size: 11px;
+    opacity: 0.55;
+    text-shadow: 0px 1px 2px black;
+}

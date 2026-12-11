@@ -1,0 +1,345 @@
+$hunters: #96cdff;
+$props: #ff5a5a;
+$accent: #ffcf4a;
+$good: #5ee08a;
+$bad: #ff5a5a;
+
+AdminMenu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    font-family: Poppins;
+    color: white;
+    pointer-events: none;
+
+    &.open {
+        pointer-events: all;
+        background-color: rgba( 0, 0, 0, 0.45 );
+    }
+}
+
+.window {
+    flex-direction: column;
+    width: 1100px;
+    height: 720px;
+    background-color: rgba( 10, 12, 16, 0.97 );
+    border-radius: 16px;
+    border: 1px solid rgba( 255, 207, 74, 0.25 );
+    overflow: hidden;
+}
+
+// ---- Top bar ----
+
+.top {
+    align-items: center;
+    padding: 14px 20px;
+    background-color: rgba( 255, 255, 255, 0.04 );
+    border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+
+    .brand {
+        flex-direction: column;
+        margin-right: 28px;
+
+        .title { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: $accent; line-height: 22px; }
+        .subtitle { font-size: 10px; font-weight: 800; letter-spacing: 3px; opacity: 0.6; }
+    }
+
+    .pages {
+        flex-grow: 1;
+
+        .page-tab {
+            justify-content: center;
+            align-items: center;
+            padding: 10px 16px 6px 16px;
+            margin-right: 6px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0.6;
+            cursor: pointer;
+
+            &:hover { opacity: 1; background-color: rgba( 255, 255, 255, 0.08 ); }
+            &.active { opacity: 1; background-color: rgba( 255, 255, 255, 0.14 ); }
+        }
+    }
+
+    .close {
+        cursor: pointer;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 12px 4px 12px;
+        border-radius: 8px;
+        font-size: 16px;
+
+        &:hover { background-color: rgba( 255, 90, 90, 0.5 ); }
+    }
+}
+
+.content {
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+// ---- Buttons ----
+
+.button {
+    justify-content: center;
+    align-items: center;
+    padding: 12px 18px 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    background-color: rgba( 255, 255, 255, 0.1 );
+    cursor: pointer;
+
+    &:hover { background-color: rgba( 255, 255, 255, 0.2 ); }
+    &:active { background-color: rgba( 255, 255, 255, 0.3 ); }
+
+    &.primary { background-color: $good; color: #0b2414; &:hover { background-color: #7cf0a2; } }
+    &.danger { color: $bad; &:hover { background-color: rgba( 255, 90, 90, 0.25 ); } }
+    &.hunters { color: $hunters; }
+    &.props { color: $props; }
+    &.disabled { opacity: 0.3; pointer-events: none; }
+}
+
+.spacer { flex-grow: 1; }
+
+// ---- Settings ----
+
+.settings {
+    flex-grow: 1;
+    overflow: hidden;
+
+    .categories {
+        flex-direction: column;
+        width: 200px;
+        padding: 14px 10px;
+        border-right: 1px solid rgba( 255, 255, 255, 0.06 );
+
+        .cat {
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            opacity: 0.65;
+            cursor: pointer;
+            margin-bottom: 2px;
+
+            &:hover { opacity: 1; background-color: rgba( 255, 255, 255, 0.06 ); }
+            &.active { opacity: 1; background-color: rgba( 255, 255, 255, 0.12 ); }
+
+            .cat-badge {
+                font-size: 11px;
+                font-weight: 900;
+                padding: 2px 7px 0 7px;
+                border-radius: 8px;
+                background-color: $accent;
+                color: #2a2000;
+            }
+        }
+    }
+
+    .setting-list {
+        flex-direction: column;
+        flex-grow: 1;
+        padding: 14px 20px;
+        overflow-y: scroll;
+    }
+}
+
+.setting {
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    background-color: rgba( 255, 255, 255, 0.035 );
+    border-left: 3px solid transparent;
+    flex-shrink: 0;
+
+    &.changed { border-left-color: $accent; background-color: rgba( 255, 207, 74, 0.07 ); }
+
+    .setting-text {
+        flex-direction: column;
+        flex-grow: 1;
+        margin-right: 16px;
+
+        .setting-title { font-size: 16px; font-weight: 700; }
+        .setting-help { font-size: 13px; opacity: 0.65; }
+        .setting-convar { font-size: 11px; opacity: 0.35; margin-top: 2px; }
+    }
+
+    .reset {
+        width: 70px;
+        margin-left: 10px;
+        font-size: 12px;
+        opacity: 0.55;
+        cursor: pointer;
+        justify-content: center;
+
+        &:hover { opacity: 1; }
+        &.hidden { opacity: 0; pointer-events: none; }
+    }
+}
+
+.stepper {
+    align-items: center;
+
+    .btn {
+        width: 32px;
+        height: 32px;
+        justify-content: center;
+        align-items: center;
+        border-radius: 6px;
+        background-color: rgba( 255, 255, 255, 0.1 );
+        margin: 0 2px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+
+        &:hover { background-color: rgba( 255, 255, 255, 0.22 ); }
+        &:active { background-color: rgba( 255, 255, 255, 0.32 ); }
+    }
+
+    .number {
+        width: 90px;
+        justify-content: center;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 800;
+    }
+}
+
+.toggle {
+    width: 214px;
+    height: 34px;
+    align-items: center;
+    border-radius: 17px;
+    padding: 0 4px;
+    cursor: pointer;
+
+    .knob {
+        width: 26px;
+        height: 26px;
+        border-radius: 13px;
+        background-color: white;
+    }
+
+    .toggle-text {
+        flex-grow: 1;
+        justify-content: center;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    &.on {
+        background-color: $good;
+        color: #0b2414;
+        flex-direction: row-reverse;
+    }
+
+    &.off {
+        background-color: rgba( 255, 255, 255, 0.12 );
+    }
+}
+
+.actions {
+    align-items: center;
+    padding: 12px 20px;
+    border-top: 1px solid rgba( 255, 255, 255, 0.08 );
+
+    .button { margin-left: 8px; }
+    .pending { font-size: 13px; color: $accent; margin-right: 6px; }
+    .pending.muted { color: white; opacity: 0.45; }
+}
+
+// ---- Round page ----
+
+.round-page {
+    flex-direction: column;
+    padding: 20px 26px;
+    overflow-y: scroll;
+    flex-grow: 1;
+
+    .status-card {
+        flex-direction: column;
+        padding: 16px 20px;
+        border-radius: 12px;
+        background-color: rgba( 255, 255, 255, 0.05 );
+        margin-bottom: 10px;
+
+        .status-label { font-size: 11px; font-weight: 800; letter-spacing: 2px; opacity: 0.5; }
+        .status-value { font-size: 26px; font-weight: 900; }
+        .status-sub { font-size: 14px; opacity: 0.7; }
+    }
+
+    .section {
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        opacity: 0.5;
+        margin: 16px 0 8px 0;
+    }
+
+    .button-grid {
+        .button { flex-grow: 1; flex-basis: 0; margin-right: 8px; padding: 16px 18px 12px 18px; }
+    }
+}
+
+// ---- Players page ----
+
+.players-page {
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 16px 20px;
+    overflow: hidden;
+
+    .player-list {
+        flex-direction: column;
+        flex-grow: 1;
+        overflow-y: scroll;
+    }
+
+    .note { font-size: 12px; opacity: 0.45; margin-top: 10px; }
+}
+
+.player-row {
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    flex-shrink: 0;
+
+    &:hover { background-color: rgba( 255, 255, 255, 0.05 ); }
+    &.legend { font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: 0.45; &:hover { background-color: transparent; } }
+
+    .p-name { flex-grow: 1; font-weight: 600; }
+    .p-team { width: 110px; font-weight: 700; }
+    .p-team.hunters { color: $hunters; }
+    .p-team.props { color: $props; }
+    .p-state { width: 130px; opacity: 0.7; }
+    .p-actions { width: 470px; justify-content: flex-end; }
+
+    .mini {
+        justify-content: center;
+        align-items: center;
+        padding: 6px 10px 4px 10px;
+        margin-left: 4px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        background-color: rgba( 255, 255, 255, 0.08 );
+        cursor: pointer;
+
+        &:hover { background-color: rgba( 255, 255, 255, 0.2 ); }
+        &.hunters { color: $hunters; }
+        &.props { color: $props; }
+        &.danger { color: $bad; }
+        &.disabled { opacity: 0.25; pointer-events: none; }
+    }
+}

@@ -1,0 +1,329 @@
+@namespace PropHunt.UI
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+
+<root>
+    @{
+        var game = PropHuntGame.Current;
+        var me = PhPlayer.Local;
+    }
+
+    <div class="menu">
+        <div class="header">
+            <div class="brand">
+                <label class="title">PROP HUNT</label>
+                <label class="subtitle">ENHANCED</label>
+                <div class="author">
+                    <label class="by">By</label>
+                    <label class="author-link" onclick="@(() => OpenAuthor())">Lucky</label>
+                </div>
+            </div>
+
+            <div class="tabs">
+                @foreach ( var tab in Enum.GetValues<MenuTab>() )
+                {
+                    <div class="tab @(CurrentTab == tab ? "active" : "")" onclick="@(() => CurrentTab = tab)">@TabTitle( tab )</div>
+                }
+                @if ( me.IsValid() && me.IsAdmin )
+                {
+                    <div class="tab admin" onclick="@(() => OpenAdmin())">Admin</div>
+                }
+            </div>
+
+            <div class="round-info">
+                @if ( game.IsValid() )
+                {
+                    <label class="state">@StateText( game )</label>
+                    <label class="detail">
+                        @(game.State == RoundState.Waiting ? $"{PhPlayer.All.Count()} connected" : $"Round {game.RoundNumber}/{game.RoundLimit} · {PhUi.Clock( game.TimeLeft )}")
+                    </label>
+                }
+            </div>
+        </div>
+
+        <div class="body">
+            @if ( CurrentTab == MenuTab.Scoreboard )
+            {
+                <div class="teams">
+                    @foreach ( var team in new[] { Team.Hunters, Team.Props } )
+                    {
+                        var players = PhPlayer.All.Where( x => x.Team == team ).OrderByDescending( x => x.Kills ).ThenBy( x => x.Deaths ).ThenBy( x => x.DisplayName ).ToList();
+                        var aliveCount = players.Count( x => x.IsAlive );
+                        var score = team == Team.Hunters ? game?.HunterScore ?? 0 : game?.PropScore ?? 0;
+
+                        <div class="team @team.CssClass()">
+                            <div class="team-header">
+                                <div class="team-title">
+                                    <label class="name">@team.Title().ToUpperInvariant()</label>
+                                    <label class="count">@aliveCount/@players.Count alive</label>
+                                </div>
+                                <label class="score">@score</label>
+                            </div>
+
+                            <div class="row legend">
+                                <label class="player">PLAYER</label>
+                                <label class="stat">KILLS</label>
+                                <label class="stat">DEATHS</label>
+                                <label class="stat">PING</label>
+                            </div>
+
+                            <div class="rows">
+                                @foreach ( var p in players )
+                                {
+                                    <div class="row @(p.IsAlive ? "alive" : "dead") @(p.IsProxy ? "" : "me")">
+                                        <div class="player">
+                                            @if ( p.Connection is not null )
+                                            {
+                                                <img class="avatar clickable" src="@($"avatar:{p.Connection.SteamId}")" onclick="@(() => OpenProfile( p ))" />
+                                            }
+                                            else
+                                            {
+                                                <div class="avatar"></div>
+                                            }
+                                            <label class="pname">@p.DisplayName</label>
+                                            @if ( p.Connection?.IsHost == true )
+                                            {
+                                                <label class="badge host">HOST</label>
+                                            }
+                                            else if ( p.IsAdmin )
+                                            {
+                                                <label class="badge admin">ADMIN</label>
+                                            }
+                                        </div>
+                                        <label class="stat">@p.Kills</label>
+                                        <label class="stat">@p.Deaths</label>
+                                        <label class="stat">@Ping( p )</label>
+                                    </div>
+                                }
+                                @if ( players.Count == 0 )
+                                {
+                                    <label class="empty">No one on this team</label>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @{
+                    var spectators = PhPlayer.All.Where( x => !x.Team.IsPlaying() ).ToList();
+                }
+                @if ( spectators.Count > 0 )
+                {
+                    <label class="spectators">Spectating: @(string.Join( ", ", spectators.Select( x => x.DisplayName ) ))</label>
+                }
+            }
+            else if ( CurrentTab == MenuTab.Teams )
+            {
+                <div class="team-picker">
+                    @foreach ( var team in new[] { Team.Hunters, Team.Props, Team.Spectator } )
+                    {
+                        var count = PhPlayer.All.Count( x => x.Team == team );
+                        var current = me.IsValid() && me.Team == team;
+
+                        <div class="pick @team.CssClass() @(current ? "current" : "")" onclick="@(() => JoinTeam( team ))">
+                            <label class="pick-name">@team.Title()</label>
+                            <label class="pick-count">@count @(count == 1 ? "player" : "players")</label>
+                            <label class="pick-desc">@TeamDescription( team )</label>
+                            <label class="pick-action">@(current ? "YOUR TEAM" : "JOIN")</label>
+                        </div>
+                    }
+                </div>
+                <label class="note">
+                    @(PhConfig.AutoTeamBalance ? "Auto balance is on: you can't join a team that already has more players. " : "")You can't change team while you're alive during a round. @(PhConfig.SwapTeamsEveryRound ? "Teams swap every round." : "")
+                </label>
+            }
+            else if ( CurrentTab == MenuTab.Controls )
+            {
+                <div class="controls">
+                    @foreach ( var col in ControlColumns )
+                    {
+                        <div class="ctl-col">
+                            <label class="ctl-title @col.Css">@col.Title</label>
+                            @foreach ( var c in col.Rows )
+                            {
+                                <div class="ctl-row">
+                                    <div class="key-cell"><label class="key">@c.Key</label></div>
+                                    <label class="ctl-action">@c.Action</label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="rules">
+                    <label class="ctl-title">HOW TO PLAY</label>
+                    <label>Props have @PhConfig.BlindTime seconds to disguise themselves and hide while the hunters are blinded. Hunters then have the rest of the @PhUi.Clock( PhConfig.RoundTime ) round to find and kill every prop. Shooting a prop that isn't a player costs a hunter @PhConfig.HunterFirePenalty health. Props win if any of them survive until the time runs out.</label>
+                </div>
+            }
+        </div>
+
+        <div class="footer">
+            @if ( IsInteractive )
+            {
+                <label>Press Tab or Esc to close</label>
+            }
+            else
+            {
+                <div class="hint"><label class="key">RMB</label><label>Right-click to use the mouse</label></div>
+            }
+        </div>
+    </div>
+</root>
+
+@code
+{
+    public enum MenuTab
+    {
+        Scoreboard,
+        Teams,
+        Controls,
+    }
+
+    /// <summary>The menu is on screen (Tab held, or pinned)</summary>
+    public static bool IsVisible { get; private set; }
+
+    /// <summary>Pinned open with the mouse cursor</summary>
+    public static bool IsInteractive { get; set; }
+
+    public static MenuTab CurrentTab { get; set; } = MenuTab.Scoreboard;
+
+    static string TabTitle( MenuTab tab ) => tab switch
+    {
+        MenuTab.Scoreboard => "Scoreboard",
+        MenuTab.Teams => "Teams",
+        MenuTab.Controls => "Controls",
+        _ => tab.ToString(),
+    };
+
+    static string StateText( PropHuntGame game ) => game.State switch
+    {
+        RoundState.Waiting => "Waiting for players",
+        RoundState.Hiding => "Props are hiding",
+        RoundState.Seeking => "Hunters are seeking",
+        RoundState.PostRound => "Round over",
+        RoundState.GameOver => "Game over",
+        _ => "",
+    };
+
+    static string TeamDescription( Team team ) => team switch
+    {
+        Team.Hunters => "Find the props and shoot them before time runs out.",
+        Team.Props => "Disguise as objects, hide, taunt and survive.",
+        _ => "Sit out and watch the game.",
+    };
+
+    static string Ping( PhPlayer p )
+    {
+        if ( p.Connection is null ) return "?";
+        return ((int)p.Connection.Ping).ToString();
+    }
+
+    record ControlColumn( string Title, string Css, (string Key, string Action)[] Rows );
+
+    static readonly ControlColumn[] ControlColumns =
+    {
+        new( "AS A PROP", "props", new[]
+        {
+            ("LMB", "Become the prop you're looking at"),
+            ("RMB / F4", "Random taunt (hold Shift for random pitch)"),
+            ("C", "Taunt menu"),
+            ("R", "Lock / unlock rotation"),
+            ("F", "Light around you (only you can see it)"),
+        } ),
+        new( "AS A HUNTER", "hunters", new[]
+        {
+            ("LMB", "Fire"),
+            ("RMB", "Aim (pistol, shotgun) / scope (sniper)"),
+            ("R", "Reload"),
+            ("1-5 / Wheel", "Switch weapon"),
+            ("F4", "Random taunt"),
+            ("C", "Taunt menu"),
+            ("F", "Flashlight"),
+        } ),
+        new( "GENERAL", "", new[]
+        {
+            ("Tab", "This menu (right-click to use the mouse)"),
+            ("Enter", "Chat (click GLOBAL / TEAM to switch)"),
+            ("LMB / RMB", "Switch spectated player while dead"),
+            ("Jump", "Free roam while dead"),
+        } ),
+    };
+
+    void JoinTeam( Team team )
+    {
+        var me = PhPlayer.Local;
+        if ( !me.IsValid() || me.Team == team ) return;
+        PropHuntGame.Current?.RequestTeam( team );
+    }
+
+    const ulong AuthorSteamId = 76561198235301588;
+
+    /// <summary>Opens Lucky's Steam profile in the Steam overlay (or the browser if the overlay is off)</summary>
+    void OpenAuthor() => new Friend( AuthorSteamId ).OpenInOverlay();
+
+    /// <summary>Opens a player's Steam profile in the Steam overlay (or the browser if the overlay is off)</summary>
+    static void OpenProfile( PhPlayer p )
+    {
+        if ( !p.IsValid() || p.Connection is null ) return;
+        p.Connection.FriendInfo.OpenInOverlay();
+    }
+
+    void OpenAdmin()
+    {
+        PhUi.CloseAll();
+        AdminMenu.IsOpen = true;
+    }
+
+    protected override void OnUpdate()
+    {
+        var held = Input.Down( "Score" ) && !PhChat.IsOpen;
+
+        if ( IsInteractive )
+        {
+            if ( Input.EscapePressed )
+            {
+                Input.EscapePressed = false;
+                IsInteractive = false;
+            }
+            else if ( Input.Pressed( "Score" ) )
+            {
+                IsInteractive = false;
+            }
+        }
+        else if ( held && Input.Pressed( "attack2" ) && !AdminMenu.IsOpen )
+        {
+            TauntMenu.IsOpen = false;
+            IsInteractive = true;
+        }
+
+        IsVisible = (held || IsInteractive) && !AdminMenu.IsOpen;
+
+        SetClass( "visible", IsVisible );
+        SetClass( "interactive", IsInteractive && IsVisible );
+    }
+
+    protected override int BuildHash()
+    {
+        if ( !IsVisible ) return 0;
+
+        var game = PropHuntGame.Current;
+        var h = new HashCode();
+        h.Add( IsInteractive );
+        h.Add( CurrentTab );
+        h.Add( RealTime.Now.CeilToInt() );
+        h.Add( game?.State );
+        h.Add( game?.HunterScore );
+        h.Add( game?.PropScore );
+        h.Add( PhPlayer.Local?.IsAdmin );
+        foreach ( var p in PhPlayer.All )
+        {
+            h.Add( p.Team );
+            h.Add( p.Kills );
+            h.Add( p.Deaths );
+            h.Add( p.IsAlive );
+            h.Add( p.IsAdmin );
+        }
+        return h.ToHashCode();
+    }
+}

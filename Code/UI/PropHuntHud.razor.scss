@@ -1,0 +1,522 @@
+$hunters: #96cdff;
+$props: #ff5a5a;
+$panel: rgba( 10, 12, 16, 0.78 );
+$panel-light: rgba( 255, 255, 255, 0.07 );
+$good: #5ee08a;
+$warn: #ffcf4a;
+$bad: #ff5a5a;
+
+PropHuntHud {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-family: Poppins;
+    color: white;
+    text-shadow: 0px 1px 3px rgba( 0, 0, 0, 0.8 );
+}
+
+.hunters { color: $hunters; }
+.props { color: $props; }
+
+.key {
+    font-size: 11px;
+    font-weight: 800;
+    color: white;
+    background-color: rgba( 255, 255, 255, 0.16 );
+    border: 1px solid rgba( 255, 255, 255, 0.25 );
+    border-radius: 4px;
+    padding: 3px 6px 0 6px;
+    margin-right: 6px;
+    text-shadow: none;
+    flex-shrink: 0;
+}
+
+// ---- Blind ----
+
+.blind {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: black;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    .title { font-size: 36px; font-weight: 900; letter-spacing: 6px; color: $hunters; }
+    .count { font-size: 120px; font-weight: 900; margin: 4px 0; }
+    .sub { font-size: 18px; opacity: 0.6; }
+}
+
+// ---- Round bar ----
+
+.round {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    justify-content: center;
+    align-items: stretch;
+
+    .team-box {
+        background-color: $panel;
+        border-radius: 10px;
+        padding: 8px 18px;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 150px;
+        border-bottom: 3px solid rgba( 255, 255, 255, 0.2 );
+
+        &.hunters { border-bottom-color: $hunters; align-items: flex-end; }
+        &.props { border-bottom-color: $props; align-items: flex-start; }
+
+        .team-name { font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+        .team-line { align-items: flex-end; }
+        .team-score { font-size: 32px; font-weight: 900; color: white; }
+        .team-alive { font-size: 12px; color: white; opacity: 0.6; margin: 0 8px 7px 8px; }
+    }
+
+    .center {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: $panel;
+        border-radius: 10px;
+        padding: 8px 26px;
+        margin: 0 8px;
+        min-width: 250px;
+
+        .state { font-size: 12px; font-weight: 800; letter-spacing: 2px; opacity: 0.8; }
+        .timer { font-size: 38px; font-weight: 900; }
+        .roundnum { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: 0.5; }
+
+        &.state-hiding .state { color: $props; opacity: 1; }
+        &.state-seeking .state { color: $hunters; opacity: 1; }
+        &.urgent .timer { color: $bad; }
+    }
+}
+
+.waiting {
+    position: absolute;
+    top: 130px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+
+    .title { font-size: 22px; font-weight: 800; }
+    .need { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .dot { margin: 0 10px; opacity: 0.5; }
+    .sub { font-size: 13px; opacity: 0.6; margin-top: 4px; }
+}
+
+// ---- Banner & splash ----
+
+.banner {
+    position: absolute;
+    top: 28%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+
+    .big {
+        font-size: 54px;
+        font-weight: 900;
+        background-color: $panel;
+        padding: 12px 44px;
+        border-radius: 14px;
+    }
+
+    .small { font-size: 16px; opacity: 0.7; margin-top: 10px; color: white; }
+
+    &.hunters .big { color: $hunters; }
+    &.props .big { color: $props; }
+    &.none .big { color: #dddddd; }
+}
+
+.splash {
+    position: absolute;
+    top: 24%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+
+    .you { font-size: 18px; font-weight: 800; letter-spacing: 8px; color: white; opacity: 0.8; }
+    .role { font-size: 96px; font-weight: 900; letter-spacing: 6px; }
+    .goal { font-size: 18px; color: white; opacity: 0.8; }
+}
+
+// ---- Kill feed & toasts ----
+
+.killfeed {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    flex-direction: column;
+    align-items: flex-end;
+
+    .kf-row {
+        align-items: center;
+        background-color: $panel;
+        border-radius: 6px;
+        padding: 6px 12px 4px 12px;
+        margin-bottom: 4px;
+        font-size: 15px;
+    }
+
+    .kf-name { font-weight: 700; }
+
+    .kf-weapon {
+        margin: 0 10px;
+        color: #cfcfcf;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+}
+
+.toasts {
+    position: absolute;
+    left: 20px;
+    top: 40%;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 420px;
+
+    .toast {
+        flex-direction: column;
+        flex-shrink: 0;
+        max-width: 100%;
+        background-color: $panel;
+        border-left: 3px solid $warn;
+        border-radius: 6px;
+        padding: 7px 14px;
+        margin-bottom: 6px;
+        font-size: 14px;
+
+        // let long messages wrap and grow the box with them
+        label {
+            width: 100%;
+            flex-shrink: 0;
+            white-space: normal;
+        }
+    }
+}
+
+// ---- Crosshair ----
+
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+
+    .dot {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        left: -2px;
+        top: -2px;
+        border-radius: 2px;
+        background-color: white;
+        box-shadow: 0px 0px 2px black;
+    }
+
+    .line {
+        position: absolute;
+        background-color: white;
+        box-shadow: 0px 0px 2px black;
+
+        &.top { width: 2px; height: 8px; left: -1px; top: -14px; }
+        &.bottom { width: 2px; height: 8px; left: -1px; top: 6px; }
+        &.left { width: 8px; height: 2px; left: -14px; top: -1px; }
+        &.right { width: 8px; height: 2px; left: 6px; top: -1px; }
+    }
+
+    &.props .dot { opacity: 0.5; }
+    &.props.target .dot { opacity: 1; background-color: $good; width: 8px; height: 8px; left: -4px; top: -4px; border-radius: 4px; }
+}
+
+.look-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 53%;
+    justify-content: center;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+// ---- Vitals ----
+
+.bar {
+    width: 100%;
+    height: 6px;
+    background-color: rgba( 255, 255, 255, 0.15 );
+    border-radius: 3px;
+    margin-top: 6px;
+
+    .fill { height: 100%; border-radius: 3px; background-color: white; }
+}
+
+.vitals {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    background-color: $panel;
+    border-radius: 12px;
+    padding: 12px 18px 14px 18px;
+    flex-direction: column;
+    width: 320px;
+
+    .row { align-items: flex-end; }
+    .spacer { flex-grow: 1; }
+
+    .stat {
+        flex-direction: column;
+        margin-right: 26px;
+
+        .label { font-size: 11px; font-weight: 800; opacity: 0.55; letter-spacing: 2px; color: white; }
+        .value { font-size: 42px; font-weight: 900; color: white; }
+        .value.low { color: $bad; }
+    }
+
+    .team-tag {
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .bar.armour .fill { background-color: #7fa8ff; }
+    .disguise { font-size: 12px; color: white; opacity: 0.6; margin-top: 8px; }
+
+    &.hunters .bar .fill { background-color: $hunters; }
+    &.props .bar .fill { background-color: $props; }
+    &.hunters .bar.armour .fill, &.props .bar.armour .fill { background-color: #7fa8ff; }
+}
+
+// ---- Hunter weapons ----
+
+.weapon-panel {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    flex-direction: column;
+    align-items: flex-end;
+
+    .slots {
+        margin-bottom: 8px;
+
+        .slot {
+            background-color: $panel;
+            border-radius: 6px;
+            padding: 5px 10px 3px 10px;
+            margin-left: 4px;
+            align-items: center;
+            opacity: 0.55;
+
+            .num { font-size: 11px; font-weight: 900; opacity: 0.6; margin-right: 6px; }
+            .slot-name { font-size: 12px; font-weight: 700; }
+
+            &.active { opacity: 1; border-bottom: 2px solid $hunters; }
+        }
+    }
+
+    .main {
+        background-color: $panel;
+        border-radius: 12px;
+        padding: 10px 20px;
+        flex-direction: column;
+        align-items: flex-end;
+        min-width: 220px;
+
+        .name { font-size: 16px; font-weight: 800; color: $hunters; }
+
+        .ammo {
+            align-items: flex-end;
+            .clip { font-size: 44px; font-weight: 900; }
+            .clip.empty { color: $bad; }
+            .reserve { font-size: 20px; opacity: 0.55; margin-left: 6px; margin-bottom: 8px; }
+        }
+
+        .status { font-size: 12px; font-weight: 800; letter-spacing: 1px; opacity: 0.8; }
+        .status.warn { color: $warn; opacity: 1; }
+    }
+}
+
+// ---- Prop panel ----
+
+.prop-panel {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    flex-direction: column;
+    align-items: flex-end;
+
+    // the small Enabled / Disabled indicator for R (rotation lock)
+    .rotlock {
+        align-items: center;
+        background-color: $panel;
+        border-radius: 14px;
+        padding: 4px 6px 4px 12px;
+        margin-bottom: 8px;
+
+        .rl-label { font-size: 12px; font-weight: 700; opacity: 0.75; margin-right: 8px; }
+
+        .rl-state {
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            padding: 3px 9px 1px 9px;
+            border-radius: 10px;
+            text-shadow: none;
+        }
+
+        &.on .rl-state { background-color: $good; color: #0b2414; }
+        &.off .rl-state { background-color: rgba( 255, 255, 255, 0.16 ); color: rgba( 255, 255, 255, 0.85 ); }
+    }
+
+    .info {
+        background-color: $panel;
+        border-radius: 12px;
+        padding: 10px 16px;
+        flex-direction: column;
+        width: 240px;
+        margin-bottom: 8px;
+
+        .info-row { justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .info-label { font-size: 13px; opacity: 0.7; }
+        .info-value { font-size: 15px; font-weight: 800; }
+        .info-value.ready { color: $good; }
+        .info-value.warn { color: $warn; }
+
+        .bar .fill { background-color: $props; }
+    }
+}
+
+// prop key hints, middle right (only shown before the hunters are released)
+.prop-keys {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    margin-top: -70px;
+    flex-direction: column;
+    align-items: stretch;
+    background-color: $panel;
+    border-radius: 12px;
+    padding: 10px 14px;
+
+    .k {
+        align-items: center;
+        font-size: 13px;
+        margin: 3px 0;
+
+        // keys in one column, text lined up beside them
+        .key-cell { width: 46px; flex-shrink: 0; }
+        .key { margin-right: 0; }
+    }
+}
+
+// ---- Spectating ----
+
+.spectate {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: center;
+
+    .pre { font-size: 12px; font-weight: 800; letter-spacing: 3px; opacity: 0.6; }
+    .title { font-size: 30px; font-weight: 900; }
+    .sub { font-size: 14px; opacity: 0.65; margin-top: 2px; }
+}
+
+// ---- Sniper scope ----
+
+.scope {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+
+    .scope-side {
+        flex-grow: 1;
+        height: 100%;
+        background-color: black;
+    }
+
+    .scope-lens {
+        height: 100%;
+        aspect-ratio: 1;
+        flex-shrink: 0;
+        justify-content: center;
+        align-items: center;
+        background-image: radial-gradient( circle closest-side, rgba( 0, 0, 0, 0 ) 0%, rgba( 0, 0, 0, 0 ) 93%, rgba( 0, 0, 0, 1 ) 97%, rgba( 0, 0, 0, 1 ) 100% );
+    }
+
+    .scope-line {
+        position: absolute;
+        background-color: rgba( 0, 0, 0, 0.85 );
+
+        &.h { left: 4%; right: 4%; top: 50%; height: 2px; margin-top: -1px; }
+        &.v { top: 4%; bottom: 4%; left: 50%; width: 2px; margin-left: -1px; }
+    }
+
+    .scope-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background-color: #ff3c3c;
+    }
+}
+
+// ---- Who's talking ----
+
+.voices {
+    position: absolute;
+    left: 24px;
+    bottom: 200px;
+    flex-direction: column;
+    align-items: flex-start;
+
+    .voice {
+        align-items: center;
+        background-color: $panel;
+        border-radius: 8px;
+        padding: 5px 12px 5px 10px;
+        margin-top: 4px;
+        border-left: 3px solid rgba( 255, 255, 255, 0.4 );
+
+        &.hunters { border-left-color: $hunters; }
+        &.props { border-left-color: $props; }
+        &.dead { opacity: 0.6; }
+
+        .mic {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background-color: $good;
+            margin-right: 8px;
+        }
+
+        .voice-name { font-size: 14px; font-weight: 700; color: white; }
+
+        .voice-tag {
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-left: 8px;
+            padding: 2px 6px 0 6px;
+            border-radius: 4px;
+            background-color: rgba( 255, 255, 255, 0.15 );
+            color: white;
+        }
+    }
+}

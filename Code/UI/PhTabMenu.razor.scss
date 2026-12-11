@@ -1,0 +1,304 @@
+$hunters: #96cdff;
+$props: #ff5a5a;
+$accent: #ffcf4a;
+$good: #5ee08a;
+
+PhTabMenu {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+    font-family: Poppins;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+
+    &.visible { opacity: 1; }
+    &.interactive { pointer-events: all; }
+}
+
+.key {
+    font-size: 11px;
+    font-weight: 800;
+    background-color: rgba( 255, 255, 255, 0.14 );
+    border: 1px solid rgba( 255, 255, 255, 0.25 );
+    border-radius: 4px;
+    padding: 3px 7px 0 7px;
+    flex-shrink: 0;
+}
+
+// Fixed-width column for key badges, so the text next to them lines up
+.key-cell {
+    width: 112px;
+    flex-shrink: 0;
+    align-items: flex-start;
+}
+
+.menu {
+    flex-direction: column;
+    width: 1080px;
+    height: 680px;
+    background-color: rgba( 10, 12, 16, 0.94 );
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+// ---- Header ----
+
+.header {
+    align-items: center;
+    padding: 16px 24px;
+    background-color: rgba( 255, 255, 255, 0.04 );
+    border-bottom: 1px solid rgba( 255, 255, 255, 0.08 );
+
+    .brand {
+        flex-direction: column;
+        margin-right: 28px;
+
+        .title { font-size: 24px; font-weight: 900; letter-spacing: 2px; line-height: 24px; }
+        .subtitle { font-size: 11px; font-weight: 800; letter-spacing: 6px; color: $accent; }
+
+        .author {
+            margin-top: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: rgba( 255, 255, 255, 0.5 );
+
+            .by { margin-right: 4px; }
+
+            .author-link {
+                cursor: pointer;
+
+                &:hover { color: $accent; text-decoration: underline; }
+            }
+        }
+    }
+
+    .tabs {
+        flex-grow: 1;
+
+        .tab {
+            justify-content: center;
+            align-items: center;
+            padding: 10px 16px 6px 16px;
+            margin-right: 6px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            opacity: 0.6;
+            cursor: pointer;
+
+            &:hover { opacity: 1; background-color: rgba( 255, 255, 255, 0.08 ); }
+            &.active { opacity: 1; background-color: rgba( 255, 255, 255, 0.14 ); }
+            &.admin { color: $accent; }
+        }
+    }
+
+    .round-info {
+        flex-direction: column;
+        align-items: flex-end;
+
+        .state { font-size: 15px; font-weight: 800; }
+        .detail { font-size: 12px; opacity: 0.6; }
+    }
+}
+
+.body {
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 18px 24px;
+    overflow: hidden;
+}
+
+.footer {
+    justify-content: center;
+    padding: 10px;
+    font-size: 12px;
+    opacity: 0.6;
+    border-top: 1px solid rgba( 255, 255, 255, 0.06 );
+
+    .hint { align-items: center; .key { margin-right: 8px; } }
+}
+
+// ---- Scoreboard ----
+
+.teams {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.team {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 8px;
+
+    .team-header {
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 3px solid rgba( 255, 255, 255, 0.2 );
+        padding-bottom: 8px;
+        margin-bottom: 6px;
+
+        .team-title { flex-direction: column; }
+        .name { font-size: 20px; font-weight: 900; letter-spacing: 2px; }
+        .count { font-size: 12px; color: white; opacity: 0.55; }
+        .score { font-size: 34px; font-weight: 900; }
+    }
+
+    &.hunters .team-header { color: $hunters; border-bottom-color: $hunters; }
+    &.props .team-header { color: $props; border-bottom-color: $props; }
+
+    .rows {
+        flex-direction: column;
+        overflow-y: scroll;
+        flex-grow: 1;
+    }
+
+    .empty { opacity: 0.4; font-size: 13px; padding: 10px 6px; }
+}
+
+.row {
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 15px;
+    flex-shrink: 0;
+
+    .player {
+        flex-grow: 1;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 5px;
+        margin-right: 10px;
+        background-color: rgba( 255, 255, 255, 0.1 );
+        flex-shrink: 0;
+        border: 1px solid transparent;
+
+        &.clickable {
+            cursor: pointer;
+            &:hover { border-color: $accent; }
+        }
+    }
+
+    .pname { font-weight: 600; }
+
+    .badge {
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        padding: 2px 6px 0 6px;
+        border-radius: 4px;
+        margin-left: 8px;
+        background-color: rgba( 255, 255, 255, 0.15 );
+
+        &.host { background-color: $accent; color: #2a2000; }
+        &.admin { background-color: rgba( 255, 207, 74, 0.3 ); color: $accent; }
+    }
+
+    .stat { width: 70px; text-align: right; justify-content: flex-end; }
+
+    &.legend { font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: 0.45; }
+    &.dead { opacity: 0.45; }
+    &.me { background-color: rgba( 255, 255, 255, 0.09 ); }
+}
+
+.spectators { margin-top: 12px; opacity: 0.6; font-size: 13px; }
+
+// ---- Team picker ----
+
+.team-picker {
+    flex-grow: 1;
+    max-height: 420px;
+
+    .pick {
+        flex-direction: column;
+        flex-grow: 1;
+        flex-basis: 0;
+        margin: 0 8px;
+        padding: 24px;
+        border-radius: 14px;
+        background-color: rgba( 255, 255, 255, 0.05 );
+        border: 2px solid rgba( 255, 255, 255, 0.08 );
+        cursor: pointer;
+
+        &:hover { background-color: rgba( 255, 255, 255, 0.1 ); }
+
+        .pick-name { font-size: 30px; font-weight: 900; }
+        .pick-count { font-size: 14px; color: white; opacity: 0.6; margin-bottom: 16px; }
+        .pick-desc { font-size: 15px; color: white; opacity: 0.85; flex-grow: 1; }
+
+        .pick-action {
+            align-self: flex-start;
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 10px 18px 6px 18px;
+            border-radius: 8px;
+            color: white;
+            background-color: rgba( 255, 255, 255, 0.14 );
+        }
+
+        &.hunters { .pick-name { color: $hunters; } &:hover { border-color: $hunters; } }
+        &.props { .pick-name { color: $props; } &:hover { border-color: $props; } }
+        &.spectator .pick-name { color: #cccccc; }
+
+        &.current {
+            border-color: rgba( 255, 255, 255, 0.5 );
+            .pick-action { background-color: $good; color: #0b2414; }
+        }
+    }
+}
+
+.note {
+    margin: 16px 8px 0 8px;
+    font-size: 13px;
+    opacity: 0.55;
+}
+
+// ---- Controls ----
+
+.controls {
+    .ctl-col {
+        flex-direction: column;
+        flex-grow: 1;
+        flex-basis: 0;
+        margin: 0 8px;
+    }
+}
+
+.ctl-title {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+
+    &.props { color: $props; }
+    &.hunters { color: $hunters; }
+}
+
+.ctl-row {
+    align-items: flex-start;
+    margin-bottom: 8px;
+    font-size: 14px;
+
+    .ctl-action { opacity: 0.85; padding-top: 2px; flex-grow: 1; flex-shrink: 1; }
+}
+
+.rules {
+    flex-direction: column;
+    margin: 24px 8px 0 8px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background-color: rgba( 255, 255, 255, 0.05 );
+    font-size: 14px;
+    line-height: 22px;
+}

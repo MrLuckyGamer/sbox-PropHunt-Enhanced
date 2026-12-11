@@ -1,0 +1,9 @@
+.vs/
+.idea/
+obj/
+bin/
+Code/obj/
+*.csproj
+*.sln
+Libraries/
+.sbox/

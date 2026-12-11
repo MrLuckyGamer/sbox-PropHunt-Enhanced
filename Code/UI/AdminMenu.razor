@@ -1,0 +1,288 @@
+@namespace PropHunt.UI
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+
+<root>
+    @if ( IsOpen )
+    {
+        var game = PropHuntGame.Current;
+
+        <div class="window">
+            <div class="top">
+                <div class="brand">
+                    <label class="title">ADMIN</label>
+                    <label class="subtitle">PROP HUNT: ENHANCED</label>
+                </div>
+                <div class="pages">
+                    @foreach ( var page in Enum.GetValues<AdminPage>() )
+                    {
+                        <div class="page-tab @(CurrentPage == page ? "active" : "")" onclick="@(() => CurrentPage = page)">@PageTitle( page )</div>
+                    }
+                </div>
+                <div class="close" onclick="@(() => IsOpen = false)">✕</div>
+            </div>
+
+            <div class="content">
+                @if ( CurrentPage == AdminPage.Settings )
+                {
+                    <div class="settings">
+                        <div class="categories">
+                            @foreach ( var cat in PhSettings.Categories )
+                            {
+                                var changed = PhSettings.All.Count( x => x.Category == cat && IsChanged( x ) );
+                                <div class="cat @(CurrentCategory == cat ? "active" : "")" onclick="@(() => CurrentCategory = cat)">
+                                    <label>@cat</label>
+                                    @if ( changed > 0 )
+                                    {
+                                        <label class="cat-badge">@changed</label>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="setting-list">
+                            @foreach ( var s in PhSettings.All.Where( x => x.Category == CurrentCategory ) )
+                            {
+                                var value = Value( s );
+                                <div class="setting @(IsChanged( s ) ? "changed" : "")">
+                                    <div class="setting-text">
+                                        <label class="setting-title">@s.Title</label>
+                                        <label class="setting-help">@s.Help</label>
+                                        <label class="setting-convar">@s.ConVar · default @s.Format( s.Default )</label>
+                                    </div>
+
+                                    @if ( s.Kind == SettingKind.Bool )
+                                    {
+                                        <div class="toggle @(value > 0.5f ? "on" : "off")" onclick="@(() => SetDraft( s, value > 0.5f ? 0 : 1 ))">
+                                            <div class="knob"></div>
+                                            <label class="toggle-text">@s.Format( value )</label>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="stepper">
+                                            <div class="btn" onclick="@(() => SetDraft( s, value - s.Step * 10 ))">«</div>
+                                            <div class="btn" onclick="@(() => SetDraft( s, value - s.Step ))">−</div>
+                                            <label class="number">@s.Format( value )</label>
+                                            <div class="btn" onclick="@(() => SetDraft( s, value + s.Step ))">+</div>
+                                            <div class="btn" onclick="@(() => SetDraft( s, value + s.Step * 10 ))">»</div>
+                                        </div>
+                                    }
+
+                                    <div class="reset @(PhSetting.Same( value, s.Default ) ? "hidden" : "")" onclick="@(() => SetDraft( s, s.Default ))">Default</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <div class="button danger" onclick="@(() => Command( AdminAction.ResetAllSettings ))">Reset all to defaults</div>
+                        <div class="spacer"></div>
+                        @if ( PendingCount > 0 )
+                        {
+                            <label class="pending">@PendingCount unsaved @(PendingCount == 1 ? "change" : "changes")</label>
+                            <div class="button" onclick="@(() => _draft.Clear())">Revert</div>
+                            <div class="button primary" onclick="@(() => Apply())">Apply</div>
+                        }
+                        else
+                        {
+                            <label class="pending muted">Changes apply instantly for everyone and are saved</label>
+                        }
+                    </div>
+                }
+                else if ( CurrentPage == AdminPage.Round )
+                {
+                    <div class="round-page">
+                        <div class="status-card">
+                            <label class="status-label">CURRENT STATE</label>
+                            <label class="status-value">@(game.IsValid() ? StateText( game ) : "No game")</label>
+                            @if ( game.IsValid() )
+                            {
+                                <label class="status-sub">Round @game.RoundNumber of @game.RoundLimit · @PhUi.Clock( game.TimeLeft ) left · Hunters @game.HunterScore : @game.PropScore Props</label>
+                            }
+                        </div>
+
+                        <label class="section">ROUND</label>
+                        <div class="button-grid">
+                            <div class="button" onclick="@(() => Command( AdminAction.RestartRound ))">@(game.IsValid() && game.State == RoundState.Waiting ? "Force start round" : "Restart round")</div>
+                            <div class="button @(game.IsValid() && game.State == RoundState.Hiding ? "" : "disabled")" onclick="@(() => Command( AdminAction.SkipHiding ))">Release hunters now</div>
+                            <div class="button danger" onclick="@(() => Command( AdminAction.ResetGame ))">Reset game and scores</div>
+                        </div>
+
+                        <label class="section">END ROUND</label>
+                        <div class="button-grid">
+                            <div class="button hunters @(InRound ? "" : "disabled")" onclick="@(() => Command( AdminAction.EndRoundHunters ))">Hunters win</div>
+                            <div class="button props @(InRound ? "" : "disabled")" onclick="@(() => Command( AdminAction.EndRoundProps ))">Props win</div>
+                            <div class="button @(InRound ? "" : "disabled")" onclick="@(() => Command( AdminAction.EndRoundDraw ))">Draw</div>
+                        </div>
+                    </div>
+                }
+                else if ( CurrentPage == AdminPage.Players )
+                {
+                    <div class="players-page">
+                        <div class="player-row legend">
+                            <label class="p-name">PLAYER</label>
+                            <label class="p-team">TEAM</label>
+                            <label class="p-state">STATE</label>
+                            <label class="p-actions">ACTIONS</label>
+                        </div>
+                        <div class="player-list">
+                            @foreach ( var p in PhPlayer.All.OrderBy( x => x.Team ).ThenBy( x => x.DisplayName ) )
+                            {
+                                var target = p.GameObject;
+                                var isHost = p.Connection?.IsHost == true;
+                                <div class="player-row">
+                                    <label class="p-name">@($"{p.DisplayName}{(isHost ? " (host)" : "")}")</label>
+                                    <label class="p-team @p.Team.CssClass()">@p.Team.Title()</label>
+                                    <label class="p-state">@(p.IsAlive ? $"Alive · {MathF.Ceiling( p.Health )} HP" : "Dead")</label>
+                                    <div class="p-actions">
+                                        <div class="mini hunters @(p.Team == Team.Hunters ? "disabled" : "")" onclick="@(() => Command( AdminAction.SetTeam, target, (int)Team.Hunters ))">Hunters</div>
+                                        <div class="mini props @(p.Team == Team.Props ? "disabled" : "")" onclick="@(() => Command( AdminAction.SetTeam, target, (int)Team.Props ))">Props</div>
+                                        <div class="mini @(p.Team == Team.Spectator ? "disabled" : "")" onclick="@(() => Command( AdminAction.SetTeam, target, (int)Team.Spectator ))">Spectate</div>
+                                        <div class="mini @(p.IsAlive || !p.Team.IsPlaying() ? "disabled" : "")" onclick="@(() => Command( AdminAction.Respawn, target ))">Respawn</div>
+                                        <div class="mini danger @(p.IsAlive ? "" : "disabled")" onclick="@(() => Command( AdminAction.Slay, target ))">Slay</div>
+                                        <div class="mini danger @(isHost ? "disabled" : "")" onclick="@(() => Command( AdminAction.Kick, target ))">Kick</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <label class="note">Add more admins with the console command: ph_admins "steamid64,steamid64" (host only)</label>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</root>
+
+@code
+{
+    public enum AdminPage
+    {
+        Settings,
+        Round,
+        Players,
+    }
+
+    /// <summary>The admin window is open (it has the mouse)</summary>
+    public static bool IsOpen { get; set; }
+
+    public AdminPage CurrentPage { get; set; } = AdminPage.Settings;
+    public string CurrentCategory { get; set; } = PhSettings.All[0].Category;
+
+    /// <summary>Edited values not yet sent to the host, by convar name</summary>
+    readonly Dictionary<string, float> _draft = new();
+
+    RealTimeSince _sinceApply = 100;
+    bool _waitingForApply;
+
+    static bool InRound => PropHuntGame.Current?.InRound ?? false;
+
+    static string PageTitle( AdminPage page ) => page switch
+    {
+        AdminPage.Settings => "Game settings",
+        AdminPage.Round => "Round control",
+        AdminPage.Players => "Players",
+        _ => page.ToString(),
+    };
+
+    static string StateText( PropHuntGame game ) => game.State switch
+    {
+        RoundState.Waiting => "Waiting for players",
+        RoundState.Hiding => "Props are hiding",
+        RoundState.Seeking => "Hunters are seeking",
+        RoundState.PostRound => "Round over",
+        RoundState.GameOver => "Game over",
+        _ => "",
+    };
+
+    float Value( PhSetting s ) => _draft.TryGetValue( s.ConVar, out var v ) ? v : s.Get();
+
+    bool IsChanged( PhSetting s ) => _draft.TryGetValue( s.ConVar, out var v ) && !PhSetting.Same( v, s.Get() );
+
+    int PendingCount => PhSettings.All.Count( IsChanged );
+
+    void SetDraft( PhSetting s, float value )
+    {
+        value = s.Sanitize( value );
+
+        if ( PhSetting.Same( value, s.Get() ) )
+            _draft.Remove( s.ConVar );
+        else
+            _draft[s.ConVar] = value;
+    }
+
+    void Apply()
+    {
+        var game = PropHuntGame.Current;
+        if ( game is null ) return;
+
+        foreach ( var s in PhSettings.All.Where( IsChanged ) )
+            game.AdminSetSetting( s.ConVar, _draft[s.ConVar] );
+
+        // keep showing the draft until the new values come back from the host
+        _sinceApply = 0;
+        _waitingForApply = true;
+    }
+
+    void Command( AdminAction action, GameObject target = null, int arg = 0 )
+    {
+        PropHuntGame.Current?.AdminCommand( action, target, arg );
+    }
+
+    protected override void OnUpdate()
+    {
+        var me = PhPlayer.Local;
+        var isAdmin = me.IsValid() && me.IsAdmin;
+
+        if ( !isAdmin ) IsOpen = false;
+
+        if ( IsOpen && Input.EscapePressed )
+        {
+            Input.EscapePressed = false;
+            IsOpen = false;
+        }
+
+        if ( _waitingForApply )
+        {
+            foreach ( var key in _draft.Keys.ToList() )
+            {
+                var s = PhSettings.Find( key );
+                if ( s is null || PhSetting.Same( s.Get(), _draft[key] ) )
+                    _draft.Remove( key );
+            }
+
+            if ( _draft.Count == 0 || _sinceApply > 2 )
+            {
+                _draft.Clear();
+                _waitingForApply = false;
+            }
+        }
+
+        SetClass( "open", IsOpen );
+    }
+
+    protected override int BuildHash()
+    {
+        if ( !IsOpen ) return 0;
+
+        var game = PropHuntGame.Current;
+        var h = new HashCode();
+        h.Add( CurrentPage );
+        h.Add( CurrentCategory );
+        h.Add( RealTime.Now.CeilToInt() );
+        h.Add( game?.State );
+
+        foreach ( var s in PhSettings.All )
+            h.Add( Value( s ) );
+
+        foreach ( var p in PhPlayer.All )
+        {
+            h.Add( p.Team );
+            h.Add( p.IsAlive );
+            h.Add( p.Health );
+        }
+
+        return h.ToHashCode();
+    }
+}

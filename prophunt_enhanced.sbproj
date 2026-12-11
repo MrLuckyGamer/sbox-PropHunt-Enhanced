@@ -1,0 +1,55 @@
+{
+  "Title": "Prop Hunt: Enhanced",
+  "Type": "game",
+  "Org": "luckydev",
+  "OrgTitle": null,
+  "Ident": "prophunt_enhanced",
+  "Schema": 1,
+  "IncludeSourceFiles": false,
+  "Resources": "sounds/*\nsounds/taunts/*\nsounds/taunts/hunters/*\nsounds/taunts/props/*\nsounds/taunts/ph_enhanced/*\nsounds/misc/*\nsounds/bonus/*\nsounds/weapons/*\nweapons/*\nweapons/*/animations/*\nweapons/*/sounds/*",
+  "PublishUsedAssetsOnly": false,
+  "PackageReferences": [],
+  "EditorReferences": null,
+  "Mounts": [],
+  "IsStandaloneOnly": false,
+  "AI": {
+    "EnableMcpCommunication": true
+  },
+  "Metadata": {
+    "MapSettings": {
+      "UseCreateGameModal": true,
+      "NeedsMap": false,
+      "ShowChangeMap": true,
+      "MapTarget": "*"
+    },
+    "MaxPlayers": 64,
+    "MinPlayers": 1,
+    "TickRate": 50,
+    "GameNetworkType": "Multiplayer",
+    "MapSelect": "Unrestricted",
+    "RankType": "None",
+    "PerMapRanking": false,
+    "LeaderboardType": "None",
+    "CsProjName": "",
+    "StartupScene": "scenes/prophunt_arena.scene",
+    "MapStartupScene": "scenes/prophunt_map.scene",
+    "DedicatedServerStartupScene": "scenes/prophunt_arena.scene",
+    "LaunchMode": "Launcher",
+    "ControlModes": {
+      "Keyboard": true,
+      "VR": false,
+      "Gamepad": false
+    },
+    "RecommendedMinPlayers": 4,
+    "RecommendedMaxPlayers": 24,
+    "Versus": true,
+    "WorkshopTags": [
+      "Action",
+      "Casual",
+      "Party",
+      "Social"
+    ],
+    "Coop": false,
+    "WorkshopId": 3847940708
+  }
+}

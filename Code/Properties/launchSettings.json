@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "Editor": {
+      "commandName": "Executable",
+      "executablePath": "E:/SteamLibrary/steamapps/common/sbox/sbox-dev.exe",
+      "commandLineArgs": "-project \u0022C:\\Users\\conno\\Desktop\\prophunt-sbox\\prophunt_enhanced.sbproj\u0022"
+    }
+  }
+}
